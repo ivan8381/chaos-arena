@@ -36,7 +36,7 @@ wss.on('connection',ws=>{
   else if(m.type==='quickMatch'){c.name=String(m.name||'Player').slice(0,16);c.color=Number(m.color)||0x7457ff;matchmake(c);}
   else if(m.type==='start'){const r=c.room;if(!r||r.mode!=='private'||r.hostId!==c.id){send(ws,{type:'error',message:'Solo il proprietario può avviare la stanza.'});return;}if(r.players.size<2){send(ws,{type:'error',message:'Servono almeno 2 giocatori per iniziare.'});return;}startRoom(r);}
   else if(m.type==='state'){const r=c.room;if(!r||!r.started)return;const state={type:'state',id:c.id,x:Number(m.x)||0,y:Number(m.y)||0,z:Number(m.z)||0,rot:Number(m.rot)||0,color:c.color,power:String(m.power||'none').slice(0,12),alive:m.alive!==false};const p=r.players.get(c.id);if(p)p.state=state;broadcast(r,c,state);}
-  else if(m.type==='action'){const r=c.room;if(!r||!r.started)return;const action={type:'action',id:c.id,action:String(m.action||'').slice(0,12),x:Number(m.x)||0,y:Number(m.y)||0,z:Number(m.z)||0,rot:Number(m.rot)||0};broadcast(r,c,action);}
+  else if(m.type==='action'){const r=c.room;if(!r||!r.started)return;const action={type:'action',id:c.id,action:String(m.action||'').slice(0,12),targetId:String(m.targetId||'').slice(0,32),power:String(m.power||'none').slice(0,12),x:Number(m.x)||0,y:Number(m.y)||0,z:Number(m.z)||0,rot:Number(m.rot)||0};if(action.targetId&&!r.players.has(action.targetId))return;broadcast(r,c,action);}
   else if(m.type==='leave'){removeFromQueue(ws);leaveRoom(ws);send(ws,{type:'left'});}
  });
  ws.on('close',()=>{removeFromQueue(ws);leaveRoom(ws);clients.delete(ws);});
